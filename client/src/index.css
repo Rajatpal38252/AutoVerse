@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+  }
+
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-[#080B12] dark:text-[#F8FAFC] transition-colors duration-200;
+  }
+}
+
+@layer components {
+  .surface-card {
+    @apply bg-white dark:bg-[#161E2E] border border-slate-200 dark:border-slate-800/80 rounded-2xl shadow-sm dark:shadow-card;
+  }
+
+  .surface-panel {
+    @apply bg-slate-100 dark:bg-[#111827] border border-slate-200 dark:border-slate-800 rounded-2xl;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#2563EB] hover:bg-blue-700 text-white font-medium px-5 py-2.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#38BDF8] focus:ring-offset-2 dark:focus:ring-offset-[#080B12] disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-[#F8FAFC] font-medium px-5 py-2.5 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#38BDF8] focus:ring-offset-2 dark:focus:ring-offset-[#080B12] disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl text-slate-600 dark:text-[#94A3B8] hover:text-slate-900 dark:hover:text-[#F8FAFC] hover:bg-slate-200/70 dark:hover:bg-slate-800/70 font-medium px-3.5 py-2 transition-colors;
+  }
+
+  .input-field {
+    @apply w-full rounded-xl bg-white dark:bg-[#0D1320] border border-slate-300 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-[#F8FAFC] placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/25 transition-colors;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  @apply bg-slate-300 dark:bg-slate-700 rounded-full;
+}
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400 dark:bg-slate-600;
+}
