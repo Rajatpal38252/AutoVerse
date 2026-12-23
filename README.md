@@ -13,7 +13,7 @@
 | --- | --- |
 | **Live Deployment (Frontend)** | Pending Vercel deployment *(configure `VITE_API_URL` and deploy `client/`)* |
 | **Backend API (Render)** | Pending Render deployment *(use `render.yaml` with `MONGODB_URI` & `JWT_SECRET`)* |
-| **GitHub Repository** | Pending remote push to `autoverse-mern` |
+| **GitHub Repository** | [Rajatpal38252/AutoVerse](https://github.com/Rajatpal38252/AutoVerse) |
 
 > **Honesty Note**: No live URLs or screenshots are fabricated here. Follow [`docs/DEPLOYMENT_GUIDE.md`](./docs/DEPLOYMENT_GUIDE.md) to connect MongoDB Atlas, Render, and Vercel, then replace the rows above with your verified public links and screenshots from the deployed app.
 
