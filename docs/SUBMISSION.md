@@ -6,20 +6,19 @@
 | Tagline | Discover. Compare. Drive. |
 | Developer Name | Rajatpal38252 (`rajatpal38252@gmail.com`) |
 | Technology Stack | MongoDB, Express.js, React.js, Node.js (MERN) |
-| GitHub Repository Link | **BLOCKED — Pending authenticated GitHub remote URL** |
-| Live Frontend URL (Vercel) | **BLOCKED — Pending Vercel deployment** |
+| GitHub Repository Link | **PASS** — [https://github.com/Rajatpal38252/AutoVerse](https://github.com/Rajatpal38252/AutoVerse) |
+| Live Frontend URL (Vercel) | **PASS** — [https://auto-verse-five.vercel.app/](https://auto-verse-five.vercel.app/) |
 | Live Backend API URL (Render) | **BLOCKED — Pending Render deployment** |
 | MongoDB Atlas Database | **BLOCKED — Pending `MONGODB_URI` connection string** |
 | Local Automated Tests | **PASS** — Server: 17/17 passed; Client: 10/10 passed |
 | ESLint Checks | **PASS** — 0 errors, 0 warnings on server & client |
 | Production Build (`vite build`) | **PASS** — Built cleanly into `client/dist` |
 
-## Required User Actions to Complete Live Submission
+## Remaining User Actions for Full Live MERN Stack
 
-1. **Create GitHub repository** named `autoverse-mern` and provide the remote URL (or push via authenticated Git).
-2. **Create MongoDB Atlas M0 cluster** and supply `MONGODB_URI` to run `npm run seed` and `npm run seed:admin`.
-3. **Deploy backend on Render** (`server/` root or `render.yaml`) with `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL`.
-4. **Deploy frontend on Vercel** (`client/` root) with `VITE_API_URL` pointing to the Render `/api/v1` URL.
-5. **Update `README.md`** with the verified live deployment links and genuine screenshots from the hosted app, then commit and push.
+1. **Create MongoDB Atlas M0 cluster** and supply `MONGODB_URI` to run `npm run seed` and `npm run seed:admin`.
+2. **Deploy backend on Render** (`server/` root or `render.yaml`) with `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL=https://auto-verse-five.vercel.app`.
+3. **Add `VITE_API_URL` on Vercel** pointing to `https://<your-render-service>.onrender.com/api/v1` and redeploy Vercel.
+4. **Update `README.md`** with the live Render API link once deployed, commit, and push.
 
 See [DEPLOYMENT_GUIDE.md](./DEPLOYMENT_GUIDE.md) for exact step-by-step commands.
