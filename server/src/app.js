@@ -33,24 +33,26 @@ app.use(
   })
 );
 
-// CORS restriction
-app.use(
-  cors({
-    origin(origin, callback) {
-      if (!origin) return callback(null, true);
-      if (env.clientOrigins.includes(origin) || env.clientOrigins.includes('*')) {
-        return callback(null, true);
-      }
-      if (!env.isProduction && /^http:\/\/localhost:\d+$/.test(origin)) {
-        return callback(null, true);
-      }
-      return callback(new Error(`CORS policy: origin ${origin} is not allowed`));
-    },
-    credentials: true,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  })
-);
+// CORS restriction (normalize trailing slashes to prevent silent origin mismatches)
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin) return callback(null, true);
+    const normalized = origin.trim().replace(/\/+$/, '');
+    if (env.clientOrigins.includes(normalized) || env.clientOrigins.includes('*')) {
+      return callback(null, true);
+    }
+    if (!env.isProduction && /^http:\/\/localhost:\d+$/.test(normalized)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS policy: origin ${origin} is not allowed`));
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 app.use(compression());
 app.use(express.json({ limit: '1mb' }));
