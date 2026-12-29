@@ -1,20 +1,47 @@
 import axios from 'axios';
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api/v1' : 'http://localhost:5000/api/v1');
+export function normalizeApiBaseUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  // Collapse accidentally duplicated /api/v1/api/v1 segments
+  const deduped = trimmed.replace(/(\/api\/v1)+$/i, '/api/v1');
+  if (deduped.endsWith('/api/v1')) return deduped;
+  if (deduped.endsWith('/api')) return `${deduped}/v1`;
+  return `${deduped}/api/v1`;
+}
+
+const rawEnvUrl = import.meta.env.VITE_API_URL;
+export const API_BASE_URL = rawEnvUrl
+  ? normalizeApiBaseUrl(rawEnvUrl)
+  : import.meta.env.DEV
+    ? '/api/v1'
+    : '';
+
+export const isApiConfigured = Boolean(API_BASE_URL);
 
 export const TOKEN_KEY = 'autoverse_token';
 
 const api = axios.create({
-  baseURL: API_BASE_URL,
+  baseURL: API_BASE_URL || undefined,
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
-  timeout: 15000,
+  // Allow generous timeout for Render Free-tier cold starts
+  timeout: 60000,
 });
 
 api.interceptors.request.use((config) => {
+  if (!isApiConfigured) {
+    return Promise.reject(
+      Object.assign(
+        new Error(
+          'Backend API URL is not configured. Set VITE_API_URL in your hosting environment variables.'
+        ),
+        { code: 'ERR_API_NOT_CONFIGURED' }
+      )
+    );
+  }
   const token = localStorage.getItem(TOKEN_KEY);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
