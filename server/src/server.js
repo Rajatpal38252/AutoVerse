@@ -9,8 +9,8 @@ let server;
 async function startServer() {
   try {
     await connectDB();
-    server = app.listen(env.port, () => {
-      console.log(`[server] AutoVerse API running on http://localhost:${env.port} (${env.nodeEnv})`);
+    server = app.listen(env.port, '0.0.0.0', () => {
+      console.log(`[server] AutoVerse API running on 0.0.0.0:${env.port} (${env.nodeEnv})`);
     });
   } catch (err) {
     console.error('[server] Failed to start server:', err.message);
