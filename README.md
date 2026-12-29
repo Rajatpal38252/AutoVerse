@@ -12,10 +12,11 @@
 | Resource | Status / Link |
 | --- | --- |
 | **Live Deployment (Frontend)** | [https://auto-verse-five.vercel.app](https://auto-verse-five.vercel.app/) *(Vercel Production — `client/` Vite SPA)* |
-| **Backend API (Render)** | Pending Render deployment *(use `render.yaml` with `MONGODB_URI` & `JWT_SECRET`, then set `VITE_API_URL` on Vercel)* |
+| **Backend API (Render)** | [https://autoverse-api-t38y.onrender.com](https://autoverse-api-t38y.onrender.com) *(Render Free Web Service, Singapore)* |
+| **API Health Check** | [https://autoverse-api-t38y.onrender.com/api/v1/health](https://autoverse-api-t38y.onrender.com/api/v1/health) *(`database: "connected"`)* |
 | **GitHub Repository** | [Rajatpal38252/AutoVerse](https://github.com/Rajatpal38252/AutoVerse) |
 
-> **Honesty Note**: The frontend is live on Vercel at the URL above. Follow [`docs/DEPLOYMENT_GUIDE.md`](./docs/DEPLOYMENT_GUIDE.md) to connect MongoDB Atlas and Render so dynamic catalog data, authentication, and admin APIs go live as well.
+> **Verified Live Catalog**: Connected to MongoDB Atlas (`Immortal` Free M0 cluster, dedicated `autoverse` database) seeded idempotently with **42 vehicles** (**14 featured**) across **10 brands** and **5 powertrain types**. Note: Render's free tier may take up to ~50 seconds to wake after periods of inactivity.
 
 ---
 
@@ -196,9 +197,10 @@ npm run build # Builds production Vite bundle to client/dist
 
 Actual latest run summary:
 - Server tests: **17/17 passed** (`recommendation`, `api.health`, `auth.security`)
-- Client tests: **10/10 passed** (`formatters`, `components`)
+- Client tests: **14/14 passed** (`formatters`, `api.config`, `components`)
 - ESLint: **0 errors, 0 warnings**
 - Production build: **Succeeded** (`client/dist`)
+- Live API checks: `/health` (`200`, `database: connected`), `/vehicles` (`42`, `14` featured), `/brands` (`10`), `/vehicles?fuelType=Electric&sort=power_desc` (`10` EVs), `/recommendations` (`rule-based`, `42` evaluated), RBAC guards (`/admin/stats` & `/favourites` return `401` unauthenticated), CORS preflight & GET headers verified for `https://auto-verse-five.vercel.app`.
 
 ---
 
