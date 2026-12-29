@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { AlertTriangle, ChevronLeft, ChevronRight, RefreshCw, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { brandAPI, vehicleAPI } from '../services/api';
 import VehicleCard from '../components/VehicleCard';
 import { GridSkeleton } from '../components/LoadingState';
 import EmptyState from '../components/EmptyState';
-import { BODY_TYPES, FUEL_TYPES, TRANSMISSIONS } from '../utils/formatters';
+import { BODY_TYPES, FUEL_TYPES, TRANSMISSIONS, getApiErrorMessage } from '../utils/formatters';
 
 export default function ExplorePage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -48,34 +48,44 @@ export default function ExplorePage() {
       .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    let active = true;
+  const [slowLoad, setSlowLoad] = useState(false);
+
+  const loadVehicles = useCallback(() => {
     setLoading(true);
+    setSlowLoad(false);
     setError('');
     const params = { ...queryState, limit: 12 };
     Object.keys(params).forEach((k) => {
       if (params[k] === '' || params[k] === null || params[k] === undefined) delete params[k];
     });
 
-    vehicleAPI
+    const slowTimer = setTimeout(() => setSlowLoad(true), 4000);
+    return vehicleAPI
       .list(params)
       .then((res) => {
-        if (!active) return;
         setVehicles(res.data.data?.vehicles || []);
         setMeta(res.data.meta || { total: 0, page: 1, totalPages: 1 });
       })
       .catch((err) => {
-        if (!active) return;
-        setError(err.response?.data?.message || 'Could not load vehicles. Please try again.');
+        setVehicles([]);
+        setMeta({ total: 0, page: 1, totalPages: 1 });
+        setError(
+          getApiErrorMessage(
+            err,
+            'Could not reach the AutoVerse backend API. Please try again in a moment.'
+          )
+        );
       })
       .finally(() => {
-        if (active) setLoading(false);
+        clearTimeout(slowTimer);
+        setSlowLoad(false);
+        setLoading(false);
       });
-
-    return () => {
-      active = false;
-    };
   }, [queryState]);
+
+  useEffect(() => {
+    loadVehicles();
+  }, [loadVehicles]);
 
   const updateParam = (key, value) => {
     const next = new URLSearchParams(searchParams);
@@ -363,14 +373,29 @@ export default function ExplorePage() {
             {queryState.page > 1 && <span>Page {meta.page}</span>}
           </div>
 
-          {error && (
-            <div className="surface-card p-4 mb-6 border-[#EF4444]/40 text-sm text-[#EF4444]">
-              {error}
-            </div>
-          )}
-
           {loading ? (
-            <GridSkeleton count={6} />
+            <div>
+              {slowLoad && (
+                <div className="surface-panel p-3.5 mb-5 text-xs text-slate-600 dark:text-[#94A3B8] flex items-center gap-2">
+                  <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#38BDF8] shrink-0" />
+                  Waking up the backend service — free-tier cold starts can take up to 50 seconds...
+                </div>
+              )}
+              <GridSkeleton count={6} />
+            </div>
+          ) : error ? (
+            <div className="surface-card p-8 border-amber-500/40 text-center">
+              <AlertTriangle className="h-8 w-8 text-amber-500 mx-auto mb-3" />
+              <h3 className="font-heading text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
+                Unable to load vehicles
+              </h3>
+              <p className="text-sm text-slate-600 dark:text-[#94A3B8] max-w-lg mx-auto mt-1.5">
+                {error}
+              </p>
+              <button type="button" onClick={loadVehicles} className="btn-primary mt-5">
+                <RefreshCw className="h-4 w-4" /> Retry
+              </button>
+            </div>
           ) : vehicles.length === 0 ? (
             <EmptyState
               title="No matching vehicles found"

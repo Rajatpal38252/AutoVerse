@@ -1,20 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
+  AlertTriangle,
   ArrowRight,
   Building2,
   CarFront,
   CheckCircle2,
   GitCompareArrows,
+  RefreshCw,
   Search,
   ShieldCheck,
   Sparkles,
   Zap,
 } from 'lucide-react';
-import { brandAPI, vehicleAPI } from '../services/api';
+import { brandAPI, isApiConfigured, vehicleAPI } from '../services/api';
 import VehicleCard from '../components/VehicleCard';
 import { GridSkeleton } from '../components/LoadingState';
+import { getApiErrorMessage } from '../utils/formatters';
 
 const CATEGORIES = [
   { name: 'SUV', desc: 'Commanding road presence & family space' },
@@ -33,33 +36,51 @@ export default function HomePage() {
   const [brands, setBrands] = useState([]);
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [slowLoad, setSlowLoad] = useState(false);
+  const [apiError, setApiError] = useState('');
+
+  const loadHomeData = useCallback(async () => {
+    setLoading(true);
+    setSlowLoad(false);
+    setApiError('');
+
+    if (!isApiConfigured) {
+      setApiError(
+        'Backend API URL is not configured for this deployment yet. Set VITE_API_URL in Vercel and redeploy.'
+      );
+      setLoading(false);
+      return;
+    }
+
+    const slowTimer = setTimeout(() => setSlowLoad(true), 4000);
+    try {
+      const [featuredRes, latestRes, brandsRes, summaryRes] = await Promise.all([
+        vehicleAPI.list({ featured: 'true', limit: 6 }),
+        vehicleAPI.list({ sort: 'newest', limit: 3 }),
+        brandAPI.list(),
+        vehicleAPI.summary(),
+      ]);
+      setFeatured(featuredRes.data.data?.vehicles || []);
+      setLatest(latestRes.data.data?.vehicles || []);
+      setBrands((brandsRes.data.data?.brands || []).slice(0, 10));
+      setSummary(summaryRes.data.data || null);
+    } catch (err) {
+      setApiError(
+        getApiErrorMessage(
+          err,
+          'Unable to reach the AutoVerse backend API. It may be waking up from a cold start or temporarily unavailable.'
+        )
+      );
+    } finally {
+      clearTimeout(slowTimer);
+      setSlowLoad(false);
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    let active = true;
-    async function loadHomeData() {
-      try {
-        const [featuredRes, latestRes, brandsRes, summaryRes] = await Promise.all([
-          vehicleAPI.list({ featured: 'true', limit: 6 }),
-          vehicleAPI.list({ sort: 'newest', limit: 3 }),
-          brandAPI.list(),
-          vehicleAPI.summary(),
-        ]);
-        if (!active) return;
-        setFeatured(featuredRes.data.data?.vehicles || []);
-        setLatest(latestRes.data.data?.vehicles || []);
-        setBrands((brandsRes.data.data?.brands || []).slice(0, 10));
-        setSummary(summaryRes.data.data || null);
-      } catch {
-        // Leave empty gracefully if backend is unreachable
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
     loadHomeData();
-    return () => {
-      active = false;
-    };
-  }, []);
+  }, [loadHomeData]);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -184,7 +205,32 @@ export default function HomePage() {
         </div>
 
         {loading ? (
-          <GridSkeleton count={6} />
+          <div>
+            {slowLoad && (
+              <div className="surface-panel p-3.5 mb-5 text-xs text-slate-600 dark:text-[#94A3B8] flex items-center gap-2">
+                <RefreshCw className="h-3.5 w-3.5 animate-spin text-[#38BDF8] shrink-0" />
+                Connecting to the AutoVerse backend service (free-tier instances can take up to 50 seconds to wake up on the first request)...
+              </div>
+            )}
+            <GridSkeleton count={6} />
+          </div>
+        ) : apiError ? (
+          <div className="surface-card p-8 border-amber-500/40 text-center">
+            <AlertTriangle className="h-8 w-8 text-amber-500 mx-auto mb-3" />
+            <h3 className="font-heading text-lg font-bold text-slate-900 dark:text-[#F8FAFC]">
+              Could not load vehicles right now
+            </h3>
+            <p className="text-sm text-slate-600 dark:text-[#94A3B8] max-w-lg mx-auto mt-1.5">
+              {apiError}
+            </p>
+            <button
+              type="button"
+              onClick={loadHomeData}
+              className="btn-primary mt-5"
+            >
+              <RefreshCw className="h-4 w-4" /> Retry Connection
+            </button>
+          </div>
         ) : featured.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {featured.map((car) => (
@@ -193,7 +239,7 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="surface-card p-8 text-center text-sm text-slate-500 dark:text-[#94A3B8]">
-            Featured vehicles will appear once the database is connected and seeded.
+            Connected to the API, but no featured vehicles were returned from the catalog yet.
           </div>
         )}
       </section>
